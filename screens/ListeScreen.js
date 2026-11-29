@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Button, ActivityIndicator, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  FlatList,
+  Pressable,
+  ActivityIndicator,
+  StyleSheet,
+} from 'react-native';
 
 function bugununUrlsi() {
   const bugun = new Date();
@@ -27,8 +34,6 @@ export default function ListeScreen({ navigation }) {
           throw new Error('Sunucu hatası: ' + cevap.status);
         }
         const veri = await cevap.json();
-        console.log('Gelen olay sayisi:', veri.events.length);
-        console.log('Ilk olay:', JSON.stringify(veri.events[0], null, 2));
         setOlaylar(veri.events);
       } catch (e) {
         setHata(e.message);
@@ -39,6 +44,20 @@ export default function ListeScreen({ navigation }) {
 
     verileriCek();
   }, []);
+
+  function satirCiz({ item }) {
+    return (
+      <Pressable
+        style={styles.satir}
+        onPress={() => navigation.navigate('Detay', { olay: item })}
+      >
+        <Text style={styles.yil}>{item.year}</Text>
+        <Text style={styles.metin} numberOfLines={2}>
+          {item.text}
+        </Text>
+      </Pressable>
+    );
+  }
 
   if (yukleniyor) {
     return (
@@ -58,21 +77,21 @@ export default function ListeScreen({ navigation }) {
   }
 
   return (
-    <View style={styles.merkez}>
-      <Text style={styles.baslik}>{olaylar.length} olay geldi</Text>
-      <Text style={styles.ornek}>
-        İlk olay: {olaylar[0].year} - {olaylar[0].text}
-      </Text>
-      <Button
-        title="Detaya git"
-        onPress={() => navigation.navigate('Detay', { olay: olaylar[0] })}
-      />
-    </View>
+    <FlatList
+      data={olaylar}
+      renderItem={satirCiz}
+      keyExtractor={(item) => item.year + item.text}
+    />
   );
 }
 
 const styles = StyleSheet.create({
   merkez: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
-  baslik: { fontSize: 20, marginBottom: 12 },
-  ornek: { marginBottom: 16, textAlign: 'center' },
+  satir: {
+    padding: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#ddd',
+  },
+  yil: { fontSize: 18, fontWeight: 'bold', marginBottom: 4 },
+  metin: { fontSize: 14, color: '#333' },
 });
