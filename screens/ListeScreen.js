@@ -15,6 +15,10 @@ function bugununUrlsi() {
   const gun = String(bugun.getDate()).padStart(2, '0');
   return `https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${ay}/${gun}`;
 }
+function kacYilOnce(yil) {
+  const buYil = new Date().getFullYear();
+  return `${buYil - yil} yıl önce`;
+}
 
 export default function ListeScreen({ navigation }) {
   const [olaylar, setOlaylar] = useState([]);
@@ -36,7 +40,8 @@ export default function ListeScreen({ navigation }) {
           throw new Error('Sunucu hatası: ' + cevap.status);
         }
         const veri = await cevap.json();
-        setOlaylar(veri.events);
+        const siralanmis = [...veri.events].sort((a, b) => b.year - a.year);
+        setOlaylar(siralanmis);
       } catch (e) {
         setHata(e.message);
       } finally {
@@ -60,7 +65,10 @@ export default function ListeScreen({ navigation }) {
         style={styles.satir}
         onPress={() => navigation.navigate('Detay', { olay: item })}
       >
-        <Text style={styles.yil}>{item.year}</Text>
+       <View style={styles.ustSatir}>
+       <Text style={styles.yil}>{item.year}</Text>
+       <Text style={styles.onceki}>{kacYilOnce(item.year)}</Text>
+       </View>
         <Text style={styles.metin} numberOfLines={2}>
           {item.text}
         </Text>
@@ -119,6 +127,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#ddd',
   },
-  yil: { fontSize: 18, fontWeight: 'bold', marginBottom: 4 },
+  yil: { fontSize: 18, fontWeight: 'bold' },
+  ustSatir: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
+  onceki: { fontSize: 13, color: '#888' },
   metin: { fontSize: 14, color: '#333' },
 });
