@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   View,
   Text,
+  TextInput,
   FlatList,
   Pressable,
   ActivityIndicator,
@@ -19,6 +20,7 @@ export default function ListeScreen({ navigation }) {
   const [olaylar, setOlaylar] = useState([]);
   const [yukleniyor, setYukleniyor] = useState(true);
   const [hata, setHata] = useState(null);
+  const [arama, setArama] = useState('');
 
   useEffect(() => {
     async function verileriCek() {
@@ -44,6 +46,13 @@ export default function ListeScreen({ navigation }) {
 
     verileriCek();
   }, []);
+
+  const aranan = arama.trim().toLowerCase();
+  const filtreli = olaylar.filter(
+    (olay) =>
+      olay.text.toLowerCase().includes(aranan) ||
+      String(olay.year).includes(aranan)
+  );
 
   function satirCiz({ item }) {
     return (
@@ -77,16 +86,34 @@ export default function ListeScreen({ navigation }) {
   }
 
   return (
-    <FlatList
-      data={olaylar}
-      renderItem={satirCiz}
-      keyExtractor={(item) => item.year + item.text}
-    />
+    <View style={styles.kap}>
+      <TextInput
+        style={styles.arama}
+        placeholder="Olay ara..."
+        value={arama}
+        onChangeText={setArama}
+        autoCorrect={false}
+      />
+      <FlatList
+        data={filtreli}
+        renderItem={satirCiz}
+        keyExtractor={(item) => item.year + item.text}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  kap: { flex: 1 },
   merkez: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
+  arama: {
+    margin: 12,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    fontSize: 16,
+  },
   satir: {
     padding: 14,
     borderBottomWidth: 1,
