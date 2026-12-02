@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Image, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, Image, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { kayitlariGetir, olayKaydet, olayiSil, olayKimligi } from '../storage';
 
 const KIMLIK = 'BSM447-Odev/1.0 (g231210091 ogrenci odevi)';
 
@@ -18,7 +19,26 @@ export default function DetayScreen({ route }) {
   const gorselAdresi = gorselAdresiDuzelt(sayfa?.thumbnail?.source);
 
   const [gorselVeri, setGorselVeri] = useState(null);
+  const [kaydedildi, setKaydedildi] = useState(false);
   const insets = useSafeAreaInsets();
+
+  useEffect(() => {
+    async function kontrolEt() {
+      const liste = await kayitlariGetir();
+      setKaydedildi(liste.some((o) => olayKimligi(o) === olayKimligi(olay)));
+    }
+    kontrolEt();
+  }, [olay]);
+
+  async function kaydetDegistir() {
+    if (kaydedildi) {
+      await olayiSil(olay);
+      setKaydedildi(false);
+    } else {
+      await olayKaydet(olay);
+      setKaydedildi(true);
+    }
+  }
 
   useEffect(() => {
     if (!gorselAdresi) return;
@@ -69,6 +89,15 @@ export default function DetayScreen({ route }) {
       <Text style={styles.yil}>{olay.year}</Text>
       <Text style={styles.metin}>{olay.text}</Text>
 
+      <Pressable
+        style={[styles.kaydetDugme, kaydedildi && styles.kaydedildiDugme]}
+        onPress={kaydetDegistir}
+      >
+        <Text style={styles.kaydetYazi}>
+          {kaydedildi ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+        </Text>
+      </Pressable>
+
       {sayfa ? (
         <View style={styles.sayfaKutusu}>
           <Text style={styles.sayfaBaslik}>{sayfa.title}</Text>
@@ -88,6 +117,15 @@ const styles = StyleSheet.create({
   yerTutucuYazi: { color: '#888' },
   yil: { fontSize: 28, fontWeight: 'bold', marginBottom: 8 },
   metin: { fontSize: 16, marginBottom: 16 },
+  kaydetDugme: {
+    backgroundColor: '#2563eb',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  kaydedildiDugme: { backgroundColor: '#dc2626' },
+  kaydetYazi: { color: '#fff', fontSize: 16, fontWeight: '600' },
   sayfaKutusu: { borderTopWidth: 1, borderTopColor: '#ddd', paddingTop: 12 },
   sayfaBaslik: { fontSize: 20, fontWeight: '600', marginBottom: 6 },
   ozet: { fontSize: 15, color: '#444', lineHeight: 22 },
