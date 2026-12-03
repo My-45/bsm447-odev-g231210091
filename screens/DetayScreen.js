@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Image, ScrollView, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Image, ScrollView, Pressable, Share, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { kayitlariGetir, olayKaydet, olayiSil, olayKimligi } from '../storage';
 
@@ -39,7 +39,22 @@ export default function DetayScreen({ route }) {
       setKaydedildi(true);
     }
   }
+    async function paylas() {
+    const baslik = sayfa?.title ?? `Tarihte bugün: ${olay.year}`;
+    const baglanti =
+      sayfa?.content_urls?.desktop?.page ?? sayfa?.content_urls?.mobile?.page;
 
+    let mesaj = `${baslik} (${olay.year})\n${olay.text}`;
+    if (baglanti) {
+      mesaj += `\n${baglanti}`;
+    }
+
+    try {
+      await Share.share({ message: mesaj });
+    } catch (e) {
+      console.log('Paylasim hatasi:', e.message);
+    }
+  }
   useEffect(() => {
     if (!gorselAdresi) return;
     let iptal = false;
@@ -98,6 +113,9 @@ export default function DetayScreen({ route }) {
         </Text>
       </Pressable>
 
+      <Pressable style={styles.paylasDugme} onPress={paylas}>
+        <Text style={styles.paylasYazi}>Paylaş</Text>
+      </Pressable>
       {sayfa ? (
         <View style={styles.sayfaKutusu}>
           <Text style={styles.sayfaBaslik}>{sayfa.title}</Text>
