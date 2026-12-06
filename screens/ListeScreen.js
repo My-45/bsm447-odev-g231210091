@@ -15,6 +15,7 @@ function bugununUrlsi() {
   const gun = String(bugun.getDate()).padStart(2, '0');
   return `https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${ay}/${gun}`;
 }
+
 function kacYilOnce(yil) {
   const buYil = new Date().getFullYear();
   return `${buYil - yil} yıl önce`;
@@ -26,29 +27,31 @@ export default function ListeScreen({ navigation }) {
   const [hata, setHata] = useState(null);
   const [arama, setArama] = useState('');
 
-  useEffect(() => {
-    async function verileriCek() {
-      try {
-        const cevap = await fetch(bugununUrlsi(), {
-          headers: {
-            'Accept': 'application/json',
-            'User-Agent': 'BSM447-Odev/1.0 (g231210091 ogrenci odevi)',
-            'Api-User-Agent': 'BSM447-Odev/1.0 (g231210091 ogrenci odevi)',
-          },
-        });
-        if (!cevap.ok) {
-          throw new Error('Sunucu hatası: ' + cevap.status);
-        }
-        const veri = await cevap.json();
-        const siralanmis = [...veri.events].sort((a, b) => b.year - a.year);
-        setOlaylar(siralanmis);
-      } catch (e) {
-        setHata(e.message);
-      } finally {
-        setYukleniyor(false);
+  async function verileriCek() {
+    setYukleniyor(true);
+    setHata(null);
+    try {
+      const cevap = await fetch(bugununUrlsi(), {
+        headers: {
+          'Accept': 'application/json',
+          'User-Agent': 'BSM447-Odev/1.0 (g231210091 ogrenci odevi)',
+          'Api-User-Agent': 'BSM447-Odev/1.0 (g231210091 ogrenci odevi)',
+        },
+      });
+      if (!cevap.ok) {
+        throw new Error('Sunucu hatası: ' + cevap.status);
       }
+      const veri = await cevap.json();
+      const siralanmis = [...veri.events].sort((a, b) => b.year - a.year);
+      setOlaylar(siralanmis);
+    } catch (e) {
+      setHata(e.message);
+    } finally {
+      setYukleniyor(false);
     }
+  }
 
+  useEffect(() => {
     verileriCek();
   }, []);
 
@@ -65,10 +68,10 @@ export default function ListeScreen({ navigation }) {
         style={styles.satir}
         onPress={() => navigation.navigate('Detay', { olay: item })}
       >
-       <View style={styles.ustSatir}>
-       <Text style={styles.yil}>{item.year}</Text>
-       <Text style={styles.onceki}>{kacYilOnce(item.year)}</Text>
-       </View>
+        <View style={styles.ustSatir}>
+          <Text style={styles.yil}>{item.year}</Text>
+          <Text style={styles.onceki}>{kacYilOnce(item.year)}</Text>
+        </View>
         <Text style={styles.metin} numberOfLines={2}>
           {item.text}
         </Text>
@@ -80,7 +83,7 @@ export default function ListeScreen({ navigation }) {
     return (
       <View style={styles.merkez}>
         <ActivityIndicator size="large" />
-        <Text>Yükleniyor…</Text>
+        <Text style={styles.bilgi}>Yükleniyor…</Text>
       </View>
     );
   }
@@ -88,7 +91,11 @@ export default function ListeScreen({ navigation }) {
   if (hata) {
     return (
       <View style={styles.merkez}>
-        <Text>Bir sorun oluştu: {hata}</Text>
+        <Text style={styles.hataBaslik}>Bağlantı yok</Text>
+        <Text style={styles.bilgi}>{hata}</Text>
+        <Pressable style={styles.tekrarDugme} onPress={verileriCek}>
+          <Text style={styles.tekrarYazi}>Tekrar dene</Text>
+        </Pressable>
       </View>
     );
   }
@@ -106,6 +113,9 @@ export default function ListeScreen({ navigation }) {
         data={filtreli}
         renderItem={satirCiz}
         keyExtractor={(item) => item.year + item.text}
+        ListEmptyComponent={
+          <Text style={styles.sonucYok}>Sonuç bulunamadı</Text>
+        }
       />
     </View>
   );
@@ -114,6 +124,16 @@ export default function ListeScreen({ navigation }) {
 const styles = StyleSheet.create({
   kap: { flex: 1 },
   merkez: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
+  bilgi: { marginTop: 8, color: '#555', textAlign: 'center' },
+  hataBaslik: { fontSize: 20, fontWeight: 'bold' },
+  tekrarDugme: {
+    marginTop: 16,
+    backgroundColor: '#2563eb',
+    paddingVertical: 10,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+  },
+  tekrarYazi: { color: '#fff', fontSize: 16, fontWeight: '600' },
   arama: {
     margin: 12,
     padding: 10,
@@ -122,13 +142,27 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     fontSize: 16,
   },
-  satir: {
+  sonucYok: { textAlign: 'center', marginTop: 40, fontSize: 16, color: '#888' },
+    satir: {
+    backgroundColor: '#fff',
+    marginHorizontal: 12,
+    marginBottom: 10,
     padding: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: '#ddd',
+    borderRadius: 12,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  kap: { flex: 1, backgroundColor: '#f3f4f6' },
+  ustSatir: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
   },
   yil: { fontSize: 18, fontWeight: 'bold' },
-  ustSatir: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   onceki: { fontSize: 13, color: '#888' },
   metin: { fontSize: 14, color: '#333' },
 });
