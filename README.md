@@ -12,9 +12,9 @@ BSM447 Mobil Uygulama Geliştirme · Dönem Ödevi · 2026–2027 Güz
 Bugünün tarihine göre İngilizce Vikipedi "On this day" API'sinden olayları çeker, yıla göre yeniden eskiye sıralar ve her olay için "x yıl önce" bilgisini gösterir. Arama büyük/küçük harfe duyarsızdır. Detay ekranında sayfa başlığı, özet ve görsel bulunur; olay kaydedilebilir ve Paylaş düğmesiyle paylaşılabilir.
 
 ## Ekran görüntüleri
-<img width="738" height="1600" alt="anasayfa_ekranı" src="https://github.com/user-attachments/assets/0e6ea240-a26a-4409-a362-4130335ec847" />
-<img width="738" height="1600" alt="detay_ekranı" src="https://github.com/user-attachments/assets/5459c305-4121-4d94-8c58-2f083ffc9ed4" />
-<img width="738" height="1600" alt="kaydedilenler_ekranı" src="https://github.com/user-attachments/assets/f6a8b777-09e2-4cdf-9950-9ab318f74f35" />
+<img width="200" height="500" alt="anasayfa_ekranı" src="https://github.com/user-attachments/assets/0e6ea240-a26a-4409-a362-4130335ec847" />
+<img width="200" height="500" alt="detay_ekranı" src="https://github.com/user-attachments/assets/5459c305-4121-4d94-8c58-2f083ffc9ed4" />
+<img width="200" height="500" alt="kaydedilenler_ekranı" src="https://github.com/user-attachments/assets/f6a8b777-09e2-4cdf-9950-9ab318f74f35" />
 
 
 
